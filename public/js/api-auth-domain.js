@@ -8,6 +8,7 @@ export const authAPI = {
     async login(username, password) {
         return request('/api/login', {
             method: 'POST',
+            timeoutMs: 15000,
             body: JSON.stringify({ username, password }),
         });
     },

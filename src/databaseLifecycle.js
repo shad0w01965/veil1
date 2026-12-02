@@ -34,9 +34,7 @@ async function performFirstTimeSetup(db) {
 
 async function hasRequiredTables(db) {
   try {
-    for (const table of Object.keys(REQUIRED_SCHEMA)) {
-      await db.prepare(`SELECT 1 FROM ${table} LIMIT 1`).all();
-    }
+    await db.batch(Object.keys(REQUIRED_SCHEMA).map((table) => db.prepare(`SELECT 1 FROM ${table} LIMIT 1`)));
     return true;
   } catch (_) {
     return false;

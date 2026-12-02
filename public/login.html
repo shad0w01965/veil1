@@ -48,7 +48,7 @@
                            autocomplete="current-password" required>
                 </div>
 
-                <div id="errorMsg" class="login-error"></div>
+                <div id="errorMsg" class="login-error" role="status"></div>
 
                 <div class="login-submit-wrap layer-3">
                     <button type="submit" id="loginBtn" disabled class="apple-btn login-submit">
@@ -67,7 +67,6 @@
 
     <script type="module">
         import { login, checkSession, getRedirectUrl } from '/js/auth.js';
-        import { showToast } from '/js/common-toast.js';
 
         const sessionProbe = new AbortController();
         checkSession({ signal: sessionProbe.signal }).then((user) => {
@@ -103,16 +102,15 @@
             }
 
             sessionProbe.abort();
+            errorMsg.textContent = '';
+            errorMsg.classList.remove('visible');
             loginBtn.disabled = true;
             loginBtn.innerHTML = '<i class="ph ph-spinner spinning"></i> <span>登录中...</span>';
 
             const result = await login(username, password);
 
             if (result.success) {
-                showToast('登录成功');
-                setTimeout(() => {
-                    window.location.href = getRedirectUrl(result.user);
-                }, 150);
+                window.location.replace(getRedirectUrl(result.user));
             } else {
                 showError(result.error);
                 loginBtn.disabled = false;
@@ -123,9 +121,6 @@
         function showError(msg) {
             errorMsg.textContent = msg;
             errorMsg.classList.add('visible');
-            setTimeout(() => {
-                errorMsg.classList.remove('visible');
-            }, 3000);
         }
     </script>
 </body>

@@ -128,21 +128,20 @@ function isAdminPasswordMatch(credentials, config) {
 }
 
 async function ensureAdminUser(DB, adminName) {
-  let adminUserId = 0;
   try {
-    await DB.prepare(
-      "INSERT OR IGNORE INTO users (username, name, password_hash, role, can_send, mailbox_limit, status) VALUES (?, ?, NULL, 'admin', 1, 999999, 'Active')"
-    ).bind(adminName, adminName).run();
-    await DB.prepare(
-      "UPDATE users SET name = COALESCE(NULLIF(TRIM(name), ''), username), role = 'admin', can_send = 1, mailbox_limit = 999999, status = 'Active' WHERE username = ?"
-    ).bind(adminName).run();
-
-    const { results } = await DB.prepare('SELECT id, name FROM users WHERE username = ? LIMIT 1').bind(adminName).all();
-    adminUserId = Number(results?.[0]?.id || 0);
-  } catch (_) {
-    adminUserId = 0;
+    const { results } = await DB.prepare(`
+      INSERT INTO users (username, name, password_hash, role, can_send, mailbox_limit, status)
+      VALUES (?, ?, NULL, 'admin', 1, 999999, 'Active')
+      ON CONFLICT(username) DO UPDATE SET
+        name = COALESCE(NULLIF(TRIM(name), ''), username), role = 'admin',
+        can_send = 1, mailbox_limit = 999999, status = 'Active'
+      RETURNING id
+    `).bind(adminName, adminName).all();
+    return Number(results?.[0]?.id || 0);
+  } catch (error) {
+    console.error('管理员账号初始化失败:', error.message);
+    return 0;
   }
-  return adminUserId;
 }
 
 async function tryAuthenticateUser({ credentials, config, DB, requestUrl }) {

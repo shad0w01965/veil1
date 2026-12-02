@@ -108,15 +108,12 @@ export const REQUIRED_INDEXES = Object.freeze([
   'CREATE INDEX IF NOT EXISTS idx_sent_emails_user_from ON sent_emails(user_id, from_addr, created_at DESC);',
 ]);
 
-async function getTableColumns(db, table) {
-  const { results } = await db.prepare(`PRAGMA table_info(${table})`).all();
-  return new Set((results || []).map(row => row.name));
-}
-
 export async function validateRequiredSchema(db) {
+  const schema = Object.entries(REQUIRED_SCHEMA);
+  const tables = await db.batch(schema.map(([table]) => db.prepare(`PRAGMA table_info(${table})`)));
   const missing = [];
-  for (const [table, requiredColumns] of Object.entries(REQUIRED_SCHEMA)) {
-    const existingColumns = await getTableColumns(db, table);
+  for (const [index, [table, requiredColumns]] of schema.entries()) {
+    const existingColumns = new Set(tables[index].results.map((row) => row.name));
     if (existingColumns.size === 0) {
       missing.push(`${table}.*`);
       continue;
@@ -132,13 +129,9 @@ export async function validateRequiredSchema(db) {
 
 
 export async function createSchemaTables(db) {
-  for (const sql of Object.values(CREATE_TABLE_SQL)) {
-    await db.prepare(sql).run();
-  }
+  await db.batch(Object.values(CREATE_TABLE_SQL).map((sql) => db.prepare(sql)));
 }
 
 export async function createSchemaIndexes(db) {
-  for (const sql of REQUIRED_INDEXES) {
-    await db.exec(sql);
-  }
+  await db.batch(REQUIRED_INDEXES.map((sql) => db.prepare(sql)));
 }

@@ -34,5 +34,5 @@ export const INTEGRITY_SQL = Object.freeze([
 ]);
 
 export async function ensureIntegritySchema(db) {
-  for (const sql of INTEGRITY_SQL) await db.prepare(sql).run();
+  await db.batch(INTEGRITY_SQL.map((sql) => db.prepare(sql)));
 }

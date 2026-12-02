@@ -77,14 +77,14 @@ export async function login(username, password) {
     try {
         const response = await authAPI.login(username, password);
 
-        if (response && response.success) {
-            // 登录成功后检查会话获取用户信息
-            const user = await checkSession();
-            return { success: true, user };
+        if (response?.success && ['admin', 'user', 'mailbox'].includes(response.role)) {
+            const role = mapRole(response.role, response.role === 'admin');
+            return { success: true, user: { role } };
         }
 
-        return { success: false, error: response.error || '登录失败' };
+        return { success: false, error: response?.error || '登录失败' };
     } catch (error) {
+        if (error.status === 0) return { success: false, error: '登录请求超时，请重试' };
         console.error('Login failed:', error);
         return { success: false, error: error.message || '登录失败' };
     }
