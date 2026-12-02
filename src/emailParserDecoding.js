@@ -25,11 +25,9 @@ function latin1StringToBytes(body) {
   return bytes;
 }
 
-export function decodeBodyWithCharset(body, transferEncoding, contentType) {
-  if (!body) return '';
+export function decodeBodyWithCharset(rawBytes, contentType) {
   const match = /charset\s*=\s*"?([^";]+)/i.exec(contentType || '');
   const charset = (match?.[1] || '').trim() || 'utf-8';
-  const rawBytes = decodeTransferEncodingToBytes(body, transferEncoding);
   return rawBytes.length ? decodeBytesWithCharset(rawBytes, charset) : '';
 }
 

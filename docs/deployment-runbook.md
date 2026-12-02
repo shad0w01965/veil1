@@ -37,6 +37,8 @@ wrangler d1 create veil_db
 wrangler r2 bucket create mail-eml
 # 将创建结果填写到 wrangler.toml，再初始化远端数据库
 wrangler d1 execute veil_db --remote --file=./d1-init.sql
+# 先安装 Rust stable。Wrangler 会自动编译 MIME 解析 Wasm 模块。
+rustup target add wasm32-unknown-unknown
 wrangler deploy
 ```
 

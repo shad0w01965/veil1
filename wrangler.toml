@@ -1,10 +1,13 @@
 name = "veil"
-main = "src/server.js"
+main = "src/worker.js"
 compatibility_date = "2024-01-01"
 keep_vars = true
 
 [secrets]
 required = ["MAIL_DOMAIN", "ADMIN_PASSWORD", "JWT_TOKEN"]
+
+[build]
+command = "cargo build --locked --release --target wasm32-unknown-unknown --target-dir rust/email-mime/target --manifest-path rust/email-mime/Cargo.toml"
 
 # D1 database binding
 [[d1_databases]]
@@ -26,6 +29,8 @@ database_name = "veil_db" # your D1 database name
 # Static assets (Workers + Assets)
 [assets]
 directory = "public"
+# Route the entry page from the signed session before serving static HTML.
+run_worker_first = ["/", "/index.html"]
 # Explicit binding name so env.ASSETS is available in Worker
 binding = "ASSETS"
 

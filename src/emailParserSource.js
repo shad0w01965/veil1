@@ -26,7 +26,7 @@ export function splitHeadersAndBody(input) {
   return { headers: parseHeaders(rawHeaders), body };
 }
 
-function parseHeaders(rawHeaders) {
+export function parseHeaders(rawHeaders) {
   const headers = {};
   const lines = rawHeaders.split(/\r?\n/);
   let lastKey = '';

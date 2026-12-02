@@ -1,8 +1,8 @@
 import { request } from './api-core.js';
 
 export const authAPI = {
-    async getSession() {
-        return request('/api/session');
+    async getSession(options) {
+        return request('/api/session', options);
     },
 
     async login(username, password) {

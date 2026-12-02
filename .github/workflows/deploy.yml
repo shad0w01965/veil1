@@ -7,6 +7,7 @@ on:
     paths:
       - 'src/**'
       - 'public/**'
+      - 'rust/email-mime/**'
       - 'wrangler.toml'
       - '.github/workflows/deploy.yml'
 
@@ -92,6 +93,8 @@ jobs:
             appendFileSync(environment, `VEIL_SECRETS_FILE=${secretsFile}\n`);
           }
           NODE
+      - name: Install Rust Wasm target
+        run: rustup target add wasm32-unknown-unknown
       - name: Deploy Worker
         shell: bash
         run: |

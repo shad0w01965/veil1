@@ -1,6 +1,6 @@
 # Veil
 
-基于 Cloudflare Workers 的临时邮箱服务。零依赖，纯 Vanilla JS，开箱即用。
+基于 Cloudflare Workers 的临时邮箱服务。前端使用 Vanilla JS，邮件解析使用 JS 与 Rust/Wasm，无 npm 运行时依赖。
 
 当前目录是以 `veil1` 2026-05-22 版本为基础的全新部署源码，已移除旧版本迁移和数据回退，不携带 Git 历史。来源及清理范围见 [源码基线](docs/source-baseline.md)。
 
@@ -106,6 +106,9 @@ wrangler secret put ADMIN_PASSWORD
 wrangler secret put JWT_TOKEN
 wrangler secret put MAIL_DOMAIN      # 例：mail.example.com
 wrangler secret put ROOT_ADMIN_TOKEN # 外部自动化 Root 令牌
+
+# 安装 Rust stable 后添加 Wasm 目标。Wrangler 会自动编译该模块。
+rustup target add wasm32-unknown-unknown
 
 # 6. 部署
 wrangler deploy

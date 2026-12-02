@@ -3,21 +3,14 @@ import { resolveAuthPayload } from './routes.js';
 export async function handleIndexPage(request, env, mailDomains, jwtSecret, rootAdminToken) {
   const url = new URL(request.url);
   const payload = await resolveAuthPayload(request, jwtSecret, rootAdminToken);
-  if (payload && payload.role === 'mailbox') {
-    return Response.redirect(new URL('/mailbox.html', url).toString(), 302);
-  }
-
-  const resp = await env.ASSETS.fetch(request);
-  try {
-    const text = await resp.text();
-    const injected = text.replace(
-      '<meta name="mail-domains" content="">',
-      `<meta name="mail-domains" content="${mailDomains.join(',')}">`
-    );
-    return createHtmlResponse(injected);
-  } catch (_) {
-    return resp;
-  }
+  let target = '/login.html';
+  if (payload?.role === 'mailbox') target = '/mailbox.html';
+  else if (payload && isStrictAdminPayload(payload, env)) target = '/admin.html';
+  else if (payload?.role === 'user' || payload?.role === 'admin') target = '/user.html';
+  return new Response(null, {
+    status: 302,
+    headers: { Location: new URL(target, url).href, 'Cache-Control': 'no-store' }
+  });
 }
 
 export async function handleAdminPage(request, env, jwtSecret, rootAdminToken) {

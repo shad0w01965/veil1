@@ -3,8 +3,8 @@
  * 登录、登出、会话检查、权限判断
  */
 
-import { authAPI } from './api.js';
-import { setStorage, getStorage, removeStorage } from './common.js';
+import { authAPI } from './api-auth-domain.js';
+import { setStorage, getStorage, removeStorage } from './common-storage.js';
 
 // 用户角色常量
 const ROLES = {
@@ -33,9 +33,9 @@ function mapRole(backendRole, strictAdmin = false) {
 // ============================================
 // 检查会话状态
 // ============================================
-export async function checkSession() {
+export async function checkSession(options) {
     try {
-        const response = await authAPI.getSession();
+        const response = await authAPI.getSession(options);
 
         if (response && response.authenticated) {
             const role = mapRole(response.role, response.strictAdmin);

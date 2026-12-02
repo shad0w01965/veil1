@@ -16,7 +16,7 @@
 <body>
     <canvas id="aurora-canvas"></canvas>
 
-    <div class="scene login-scene-hidden" id="loginScene">
+    <div class="scene" id="loginScene">
         <div id="loginCard" class="card-3d login-card">
 
             <div class="login-header layer-3">
@@ -51,8 +51,7 @@
                 <div id="errorMsg" class="login-error"></div>
 
                 <div class="login-submit-wrap layer-3">
-                    <button type="submit" id="loginBtn"
-                            class="apple-btn login-submit">
+                    <button type="submit" id="loginBtn" disabled class="apple-btn login-submit">
                         <span>登录</span>
                         <i class="ph ph-arrow-right"></i>
                     </button>
@@ -67,40 +66,29 @@
     </div>
 
     <script type="module">
-        import { startAurora, initCard3D } from '/js/aurora.js';
         import { login, checkSession, getRedirectUrl } from '/js/auth.js';
-        import { showToast } from '/js/common.js';
-        import { initTheme } from '/js/theme.js';
+        import { showToast } from '/js/common-toast.js';
 
-        initTheme();
+        const sessionProbe = new AbortController();
+        checkSession({ signal: sessionProbe.signal }).then((user) => {
+            if (user && !sessionProbe.signal.aborted) window.location.replace(getRedirectUrl(user));
+        }).catch((error) => {
+            if (!sessionProbe.signal.aborted) console.warn('Session check failed:', error);
+        });
 
-        // 初始化背景动画和3D卡片
-        startAurora();
-        initCard3D('loginCard');
-
-        const loginScene = document.getElementById('loginScene');
-
-        // 检查是否已登录
-        async function checkAuth() {
-            try {
-                const user = await checkSession();
-                if (user) {
-                    window.location.href = getRedirectUrl(user);
-                    return;
-                }
-            } catch (e) {
-                console.error('Auth check failed:', e);
-            }
-            loginScene.style.opacity = '1';
-        }
-        checkAuth();
-
+        requestAnimationFrame(() => {
+            import('/js/aurora.js').then(({ startAurora, initCard3D }) => {
+                startAurora();
+                initCard3D('loginCard');
+            }).catch((error) => console.warn('Login animation unavailable:', error));
+        });
         // 登录表单处理
         const form = document.getElementById('loginForm');
         const usernameInput = document.getElementById('loginUsername');
         const passwordInput = document.getElementById('loginPassword');
         const errorMsg = document.getElementById('errorMsg');
         const loginBtn = document.getElementById('loginBtn');
+        loginBtn.disabled = false;
 
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -114,6 +102,7 @@
                 return;
             }
 
+            sessionProbe.abort();
             loginBtn.disabled = true;
             loginBtn.innerHTML = '<i class="ph ph-spinner spinning"></i> <span>登录中...</span>';
 

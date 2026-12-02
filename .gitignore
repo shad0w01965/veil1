@@ -7,6 +7,9 @@ yarn-error.log*
 .cursor
 .claude/
 
+# Rust/Wasm build outputs
+/rust/email-mime/target/
+
 # Wrangler
 .wrangler/
 worker-configuration.d.ts

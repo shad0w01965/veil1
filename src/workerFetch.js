@@ -15,6 +15,10 @@ export async function handleFetchRequest(request, env, ctx) {
   const rateLimit = await checkSecurityRateLimit(request, env);
   if (rateLimit) return applyCorsIfNeeded(rateLimit, request, corsConfig);
 
+  if (!isApiPath(new URL(request.url).pathname)) {
+    return createAssetManager().handleAssetRequest(request, env, getMailDomains(env));
+  }
+
   const db = await openFetchDatabase(env);
   if (db instanceof Response) return db;
   await initDatabase(db);
